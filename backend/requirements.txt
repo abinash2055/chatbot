@@ -1,0 +1,33 @@
+# FastAPI
+fastapi
+uvicorn[standard]
+python-dotenv
+python-multipart
+
+# LangChain
+langchain
+langchain-community
+langchain-text-splitters
+
+# Ollama
+langchain-ollama
+ollama
+
+# Embeddings
+sentence-transformers
+transformers
+torch
+
+# Vector Database
+faiss-cpu
+
+# File Parsing
+beautifulsoup4
+lxml
+markdown
+pypdf
+
+# Utilities
+numpy
+tqdm
+requests
