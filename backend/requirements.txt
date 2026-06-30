@@ -8,18 +8,20 @@ python-multipart
 langchain
 langchain-community
 langchain-text-splitters
+langchain-huggingface
 
-# Ollama
-langchain-ollama
-ollama
+# Gemini
+google-genai
 
 # Embeddings
 sentence-transformers
-transformers
-torch
 
 # Vector Database
 faiss-cpu
+
+# Web Scraping (NEW)
+beautifulsoup4
+requests
 
 # File Parsing
 beautifulsoup4
@@ -31,3 +33,11 @@ pypdf
 numpy
 tqdm
 requests
+
+# PyTorch (for embeddings)
+torch
+torchvision
+
+# Extras
+python-multipart
+aiofiles

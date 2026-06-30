@@ -36,7 +36,6 @@ export default function useChat() {
         id: generateId(),
         role: "assistant",
         content: res.answer,
-        sources: res.sources || [],
         timestamp: formatTimestamp(),
       };
 

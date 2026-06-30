@@ -82,7 +82,7 @@ Content:
         documents: List[Document],
     ) -> List[Dict[str, Any]]:
         """
-        Extract source metadata for frontend display.
+        Extract source metadata and content preview for frontend display.
         """
 
         sources = []
@@ -93,11 +93,15 @@ Content:
 
             metadata = doc.metadata
 
+            content = doc.page_content
+            preview_text = self._extract_preview(content)
+
             source = {
                 "source": metadata.get("source"),
                 "category": metadata.get("category"),
                 "route": metadata.get("route"),
                 "chunk": metadata.get("chunk"),
+                "content_preview": preview_text,
             }
 
             key = (
@@ -110,6 +114,40 @@ Content:
                 sources.append(source)
 
         return sources
+
+    def _extract_preview(self, content: str) -> str:
+        """Extract meaningful preview from document content."""
+        lines = content.split("\n")
+
+        # Priority 1: Look for contact info lines (even short ones)
+        for line in lines:
+            line = line.strip()
+            if not line:
+                continue
+            # Check for contact-related keywords or patterns
+            lower = line.lower()
+            if any(kw in lower for kw in ["email", "phone", "contact", "address", "@", "+", "-"]):
+                return line[:200]
+
+        # Priority 2: Look for array/object sections with data
+        for line in lines:
+            line = line.strip()
+            if line.startswith("[") and len(line) > 10:
+                # This is a data section header like [contactDetails]
+                continue  # Skip to get the actual values
+            if ":" in line and len(line) > 15:
+                return line[:200]
+
+        # Priority 3: First substantial content
+        for line in lines:
+            line = line.strip()
+            if not line or len(line) < 10:
+                continue
+            if line.startswith("#"):
+                continue
+            return line[:200]
+
+        return ""
 
 
 retriever = WebsiteRetriever()

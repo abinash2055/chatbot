@@ -2,7 +2,6 @@ import { useState } from "react";
 import ChatBubble from "./ChatBubble";
 import Avatar from "./Avatar";
 import MarkdownRenderer from "./MarkdownRenderer";
-import SourceList from "./SourceList";
 import { copyToClipboard } from "./utils";
 
 export default function ChatMessage({ message }) {
@@ -33,10 +32,6 @@ export default function ChatMessage({ message }) {
         <MarkdownRenderer>
           {message.content}
         </MarkdownRenderer>
-
-        {message.sources?.length > 0 && (
-          <SourceList sources={message.sources} />
-        )}
       </ChatBubble>
 
       {isUser && <Avatar role="user" size="sm" />}

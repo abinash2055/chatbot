@@ -1,0 +1,31 @@
+{
+  "company_name": "ASI Tech",
+  "contact": {
+    "email": "asi.research@gmail.com",
+    "phone": "+977 9768552107",
+    "address": "Bagdol, Lalitpur, Nepal",
+    "website": "https://aasiiitech.com"
+  },
+  "contact_persons": [
+    {
+      "type": "email",
+      "value": "asi.research@gmail.com",
+      "label": "Email"
+    },
+    {
+      "type": "phone",
+      "value": "+977 9768552107",
+      "label": "Phone"
+    },
+    {
+      "type": "address",
+      "value": "Bagdol, Lalitpur, Nepal",
+      "label": "Address"
+    }
+  ],
+  "social": {
+    "whatsapp": "https://wa.me/9779768552107",
+    "viber": "viber://chat?number=9779768552107"
+  },
+  "response_time": "We respond within 24 hours"
+}

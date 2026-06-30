@@ -54,9 +54,6 @@ class Source(BaseModel):
 class ChatResponse(BaseModel):
 
     answer: str
-    sources: List[Source] = Field(
-        default_factory=list
-    )
     request_id: str | None = None
 
 

@@ -12,5 +12,5 @@ export const SUGGESTED_QUESTIONS = [
   "What services do you provide?",
   "Tell me about your company",
   "What technologies do you use?",
-  "How can I contact support?",
+  "How can I contact to Team?",
 ];

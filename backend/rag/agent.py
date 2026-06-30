@@ -1,30 +1,30 @@
+import logging
 from pathlib import Path
-from typing import Dict, Any
-
-from langchain_ollama import ChatOllama
-from langchain_core.messages import HumanMessage, SystemMessage
+from typing import Dict, Any, List, Optional
+from google import genai
+from google.genai import types
 
 from config import (
-    OLLAMA_MODEL,
-    OLLAMA_BASE_URL,
+    GEMINI_API_KEY,
+    GEMINI_MODEL,
+    TEMPERATURE,
     SYSTEM_PROMPT_PATH,
 )
 
 from rag.retriever import retriever
 
+logger = logging.getLogger(__name__)
+
 
 class WebsiteAgent:
     """
-    AI Agent for answering questions about the company website.
+    AI Agent for answering questions about the company website using Google Gemini.
     """
 
     def __init__(self):
-        self.llm = ChatOllama(
-            model=OLLAMA_MODEL,
-            base_url=OLLAMA_BASE_URL,
-            temperature=0.2,
-        )
-
+        self.client = genai.Client(api_key=GEMINI_API_KEY)
+        self.model = GEMINI_MODEL
+        self.temperature = TEMPERATURE
         self.system_prompt = self.load_system_prompt()
 
     def load_system_prompt(self) -> str:
@@ -35,7 +35,7 @@ class WebsiteAgent:
         if Path(SYSTEM_PROMPT_PATH).exists():
             return Path(SYSTEM_PROMPT_PATH).read_text(
                 encoding="utf-8"
-            )
+            ).strip()
 
         return (
             "You are the official AI assistant of the company. "
@@ -51,60 +51,94 @@ class WebsiteAgent:
         Build the prompt for the LLM.
         """
 
-        return f"""
-Website Context
-====================
+        if not context.strip():
+            context = "No relevant information found in the knowledge base."
+
+        return f"""{self.system_prompt}
 
 {context}
 
-====================
+User Question: {question}
 
-User Question:
-
-{question}
-
-====================
-
-Answer:
+Instructions:
+- Answer based ONLY on the context above.
+- If the context does not contain the answer, say: "I couldn't find that information in our knowledge base. Please contact our team for further assistance."
+- Use Markdown formatting.
+- Be concise, professional, and helpful.
 """
+
+    def format_history(self, history: Optional[List] = None) -> str:
+        """
+        Format conversation history for context.
+        """
+
+        if not history:
+            return ""
+
+        formatted = "\n=== CONVERSATION HISTORY ===\n"
+
+        for msg in history:
+            role = msg.get("role", "user") if isinstance(msg, dict) else msg.role
+            content = msg.get("content", "") if isinstance(msg, dict) else msg.content
+
+            if role == "user":
+                formatted += f"\nUser: {content}\n"
+            else:
+                formatted += f"\nAssistant: {content}\n"
+
+        formatted += "\n=== END HISTORY ===\n"
+
+        return formatted
 
     def ask(
         self,
         question: str,
+        history: Optional[List] = None,
     ) -> Dict[str, Any]:
         """
-        Ask the AI.
+        Ask the AI using Gemini API.
         """
 
-        # Retrieve documents
-        documents = retriever.retrieve(question)
+        try:
+            documents = retriever.retrieve(question)
+            context = retriever.format_context(documents)
+            sources = retriever.get_sources(documents)
 
-        # Convert into context
-        context = retriever.format_context(documents)
+            history_context = self.format_history(history)
 
-        # Sources for frontend
-        sources = retriever.get_sources(documents)
+            full_context = context
+            if history_context:
+                full_context = history_context + "\n" + context
 
-        # Final prompt
-        prompt = self.build_prompt(
-            context=context,
-            question=question,
-        )
+            prompt = self.build_prompt(
+                context=full_context,
+                question=question,
+            )
 
-        # Invoke model
-        response = self.llm.invoke(
-            [
-                SystemMessage(content=self.system_prompt),
-                HumanMessage(content=prompt),
-            ]
-        )
+            logger.info(f"Sending prompt to Gemini (model={self.model})")
 
-        answer = response.content.strip()
+            response = self.client.models.generate_content(
+                model=self.model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                temperature=self.temperature,
+                max_output_tokens=2048,
+                )
+            )
 
-        return {
-            "answer": answer,
-            "sources": sources,
-        }
+            answer = response.text.strip()
+
+            if not answer:
+                answer = "I couldn't find that information in our knowledge base. Please contact our team for further assistance."
+
+            return {
+                "answer": answer,
+                "sources": sources,
+            }
+
+        except Exception as e:
+            logger.exception("Error generating response")
+            raise Exception(f"Error generating response: {str(e)}")
 
 
 agent = WebsiteAgent()

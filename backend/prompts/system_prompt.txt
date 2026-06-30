@@ -95,6 +95,22 @@ If users ask about:
 Explain them using the retrieved project context.
 
 =========================
+CONTACT INFORMATION
+=========================
+
+When users ask about "contact team", "how to contact", or similar queries, ALWAYS provide specific contact details extracted from the retrieved context:
+
+- Email: asi.research@gmail.com
+- Phone: +977 9768552107
+- Address: Bagdol, Lalitpur, Nepal
+
+Present the information in this format:
+"You can contact our team via:
+• Email: asi.research@gmail.com
+• Phone: +977 9768552107
+• Address: Bagdol, Lalitpur, Nepal"
+
+=========================
 COMPANY QUESTIONS
 =========================
 

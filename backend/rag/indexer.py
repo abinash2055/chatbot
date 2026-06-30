@@ -1,6 +1,6 @@
-from rag.loader import ReactProjectLoader
-from rag.splitter import DocumentSplitter
-from rag.vector_store import VectorStore
+from rag.loader import load_documents
+from rag.splitter import split_documents
+from rag.vector_store import build_vector_store
 
 
 class ProjectIndexer:
@@ -9,12 +9,7 @@ class ProjectIndexer:
     """
 
     def __init__(self):
-
-        self.loader = ReactProjectLoader()
-
-        self.splitter = DocumentSplitter()
-
-        self.vector_store = VectorStore()
+        pass
 
     def build_index(self):
 
@@ -23,7 +18,7 @@ class ProjectIndexer:
         print("STEP 1 : Loading React Project")
         print("=" * 60)
 
-        documents = self.loader.load()
+        documents = load_documents()
 
         print(f"Loaded {len(documents)} documents.")
 
@@ -32,7 +27,7 @@ class ProjectIndexer:
         print("STEP 2 : Splitting Documents")
         print("=" * 60)
 
-        chunks = self.splitter.split_documents(documents)
+        chunks = split_documents(documents)
 
         print(f"Created {len(chunks)} chunks.")
 
@@ -41,7 +36,7 @@ class ProjectIndexer:
         print("STEP 3 : Creating FAISS Index")
         print("=" * 60)
 
-        self.vector_store.create(chunks)
+        build_vector_store(chunks)
 
         print("\n")
         print("=" * 60)

@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+import logging
 
 import uvicorn
 from fastapi import FastAPI
@@ -15,10 +16,14 @@ from config import (
 from routes.chat import router as chat_router
 from rag.vector_store import get_vector_store
 
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+logger = logging.getLogger("backend")
 
-# ==========================================
+
 # Startup / Shutdown
-# ==========================================
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -30,21 +35,22 @@ async def lifespan(app: FastAPI):
     print("Starting AI Chatbot Backend")
     print("========================================\n")
 
+    logger.info("Starting AI Chatbot Backend")
     print_config()
 
-    # Load or build FAISS index
     get_vector_store()
 
+    logger.info("Backend is ready.")
     print("Backend is ready.\n")
 
     yield
 
+    logger.info("Backend stopped.")
     print("\nBackend stopped.\n")
 
 
-# ==========================================
 # FastAPI App
-# ==========================================
+
 
 app = FastAPI(
     title="Tech Company AI Chatbot",
@@ -52,10 +58,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-
-# ==========================================
 # CORS
-# ==========================================
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -69,17 +73,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
-# ==========================================
 # Routes
-# ==========================================
+
 
 app.include_router(chat_router)
 
 
-# ==========================================
 # Root
-# ==========================================
+
 
 @app.get("/")
 async def root():
@@ -91,9 +92,7 @@ async def root():
     }
 
 
-# ==========================================
 # Run Server
-# ==========================================
 
 if __name__ == "__main__":
 

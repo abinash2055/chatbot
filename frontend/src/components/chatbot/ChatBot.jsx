@@ -43,7 +43,7 @@ export default function ChatBot() {
             transition={{
               duration: 0.25,
             }}
-            className="fixed bottom-28 left-1/2 -translate-x-1/2 z-[9998] w-[420px] max-w-[95vw] h-[650px] bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200"
+            className="fixed bottom-28 left-1/2 -translate-x-1/2 z-[9998] w-[420px] max-w-[95vw] h-[650px] bg-white rounded-2xl shadow-2xl overflow-hidden border border-gray-200 flex flex-col"
           >
             <ChatWindow {...chat} />
           </motion.div>

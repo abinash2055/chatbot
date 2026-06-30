@@ -1,6 +1,9 @@
 import os
+import logging
 from pathlib import Path
 from dotenv import load_dotenv
+
+logger = logging.getLogger(__name__)
 
 # BASE PATHS
 BASE_DIR = Path(__file__).resolve().parent
@@ -13,28 +16,25 @@ HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", 5000))
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 
-# OLLAMA
-OLLAMA_BASE_URL = os.getenv(
-    "OLLAMA_BASE_URL",
-    "http://localhost:11434"
-)
+# GEMINI
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 
-OLLAMA_MODEL = os.getenv(
-    "OLLAMA_MODEL",
-    "llama3.2:latest"
-)
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-pro")
+
+if not GEMINI_API_KEY:
+    raise ValueError(
+        "GEMINI_API_KEY is not set in .env file. "
+        "Get it from https://aistudio.google.com/app/apikey"
+    )
 
 # EMBEDDINGS
-EMBEDDING_MODEL = os.getenv(
-    "EMBEDDING_MODEL",
-    "BAAI/bge-base-en-v1.5"
-)
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-base-en-v1.5")
 
 # REACT PROJECT
 REACT_PROJECT_PATH = (
     BASE_DIR / os.getenv(
         "REACT_PROJECT_PATH",
-        "../frontend"
+        os.getenv("PROJECT_PATH", "../frontend")
     )
 ).resolve()
 
@@ -91,6 +91,11 @@ FRONTEND_URL = os.getenv(
     "http://localhost:5173"
 )
 
+# TEMPERATURE
+TEMPERATURE = float(
+    os.getenv("TEMPERATURE", 0.2)
+)
+
 # AUTO CREATE DIRECTORIES
 VECTOR_DB_PATH.mkdir(
     parents=True,
@@ -117,7 +122,7 @@ if not REACT_PROJECT_PATH.exists():
 def print_config():
     print("\n CONFIG")
 
-    print("MODEL:", OLLAMA_MODEL)
+    print("MODEL:", GEMINI_MODEL)
     print("EMBEDDINGS:", EMBEDDING_MODEL)
 
     print("PROJECT:", REACT_PROJECT_PATH)
@@ -127,3 +132,11 @@ def print_config():
     print("CHUNK OVERLAP:", CHUNK_OVERLAP)
 
     print("TOP K:", TOP_K)
+
+    logger.info(
+        "Config loaded: model=%s, embeddings=%s, chunk_size=%d, top_k=%d",
+        GEMINI_MODEL,
+        EMBEDDING_MODEL,
+        CHUNK_SIZE,
+        TOP_K,
+    )

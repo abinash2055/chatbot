@@ -1,6 +1,5 @@
-from typing import List, Optional
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from models.chat import ChatRequest, ChatResponse, ErrorResponse
 from rag.agent import agent
 
 
@@ -9,48 +8,55 @@ router = APIRouter(
     tags=["Chatbot"],
 )
 
-# Request Model
-class Message(BaseModel):
-    role: str
-    content: str
-
-
-class ChatRequest(BaseModel):
-    message: str
-    history: Optional[List[Message]] = []
-
-
-# Response Model
-class ChatResponse(BaseModel):
-    answer: str
-    sources: list
 
 # Chat Endpoint
 @router.post(
     "/chat",
     response_model=ChatResponse,
+    responses={500: {"model": ErrorResponse}},
 )
 async def chat(request: ChatRequest):
+    """
+    Chat endpoint that processes user messages and returns AI responses.
+    
+    Request:
+        - message: User's question
+        - history: Previous conversation messages (optional)
+        - request_id: Unique request identifier (auto-generated)
+    
+    Response:
+        - answer: AI's response
+        - request_id: Echo of the request ID for tracking
+    """
 
     try:
+        # Ask the agent
+        result = agent.ask(
+            question=request.message,
+            history=request.history,
+        )
 
-        result = agent.ask(request.message)
+        # Return formatted response
         return ChatResponse(
             answer=result["answer"],
-            sources=result["sources"],
+            request_id=request.request_id,
         )
 
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=str(e),
+            detail=f"Error processing request: {str(e)}",
         )
+
 
 # Health Check
 @router.get("/health")
 async def health():
+    """
+    Health check endpoint to verify backend is running.
+    """
 
     return {
         "status": "ok",
-        "message": "Backend is running."
+        "message": "Backend is running.",
     }

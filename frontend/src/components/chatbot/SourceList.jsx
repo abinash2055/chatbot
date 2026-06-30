@@ -24,24 +24,31 @@ export default function SourceList({ sources = [] }) {
         </span>
       </div>
 
-      {/* Sources */}
-      <div className="space-y-3">
-        {sources.map((source, index) => (
-          <div
-            key={`${source.source}-${index}`}
-            className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800"
-          >
-            {/* File */}
-            <div className="flex items-center gap-2">
-              <FaFileCode className="text-blue-600" />
+{/* Sources */}
+       <div className="space-y-3">
+         {sources.map((source, index) => (
+           <div
+             key={`${source.source}-${index}`}
+             className="rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800"
+           >
+             {/* Content / Source */}
+             <div className="flex items-center gap-2">
+               <FaFileCode className="text-blue-600" />
 
-              <span className="font-medium text-gray-800 dark:text-white break-all">
-                {source.source || "Unknown File"}
-              </span>
-            </div>
+               <span className="font-medium text-gray-800 dark:text-white break-all">
+                 {source.content_preview || source.source || "Unknown File"}
+               </span>
+             </div>
 
-            {/* Metadata */}
-            <div className="mt-3 flex flex-wrap gap-2 text-xs">
+             {/* Source file path (smaller) */}
+             {source.content_preview && source.source && (
+               <div className="mt-1 text-xs text-gray-500 dark:text-gray-400 truncate">
+                 Source: {source.source}
+               </div>
+             )}
+
+             {/* Metadata */}
+             <div className="mt-3 flex flex-wrap gap-2 text-xs">
               {source.category && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2 py-1 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
                   <FaFolder size={10} />
